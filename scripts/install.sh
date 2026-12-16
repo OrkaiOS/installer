@@ -4,8 +4,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/OrkaiOS/installer/main/scripts/install.sh | bash
 #   ORKAI_VERSION=v1.0.1 curl -fsSL ... | bash
 #
-# License: installing the binary does not grant a license. Activate after install:
-#   orkai activate <KEY>   — keys from https://getorkai.com/pricing
+# Plan: orkai runs on the Free plan with no key. To unlock Pro after install:
+#   orkai activate <KEY>   — trial or lifetime keys from https://getorkai.com/pricing
 set -euo pipefail
 
 REPO="${ORKAI_GITHUB_REPO:-OrkaiOS/installer}"
@@ -125,11 +125,11 @@ main() {
   cat <<EOF
 
 Next steps:
-  1. Get a license (trial or paid): https://getorkai.com/pricing
-  2. orkai activate <YOUR_KEY>
-  3. orkai serve          # first-run setup, then use orkai start
+  1. orkai serve          # first-run setup, then use orkai start
+  2. orkai license status # shows your plan
 
-Indexing, serve, and other write/compute commands require a valid license.
+orkai runs Free with no key. To unlock Pro, activate a trial or lifetime key:
+  orkai activate <YOUR_KEY>   (keys: https://getorkai.com/pricing)
 EOF
 }
 

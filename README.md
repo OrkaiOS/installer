@@ -14,7 +14,7 @@ Official **orkai** CLI binaries for **macOS**, **Linux**, and **Windows**.
 | **Install guide** | [getorkai.com/docs/install](https://getorkai.com/docs/install) |
 | **Support** | [support@getorkai.com](mailto:support@getorkai.com) |
 
-> **License required.** Installing the binary does **not** include a license. Start a free 7-day trial or buy a key at [getorkai.com/pricing](https://getorkai.com/pricing), then run `orkai activate <KEY>`. Read-only commands work without activation; `serve`, `index`, and other write/compute paths require a valid license.
+> **Free runs without a key.** Installing the binary does **not** include a license, and `orkai start` is all the Free plan needs. To unlock Pro, start a free 7-day trial or buy a key at [getorkai.com/pricing](https://getorkai.com/pricing), then run `orkai activate <KEY>`. Free uses `opencode` only, keyword search, 2 projects, and has no web UI, `orkai review` or `orkai work`. See [getorkai.com/docs/license](https://getorkai.com/docs/license).
 
 ---
 
@@ -72,14 +72,14 @@ shasum -a 256 -c SHA256SUMS
 
 ## After install
 
-1. **Get a license** — [getorkai.com/pricing](https://getorkai.com/pricing)
-2. **Get your key from the Polar email** — after checkout, Polar emails a receipt. The email does NOT include the key inline. Click the **Access Purchase** button in the email to view your key on Polar's dashboard. Keys start with `ORKAI_`.
-3. **Activate** — `orkai activate ORKAI_your_key_here`
-4. **Start** — `orkai start` writes defaults, starts the daemon, and opens the web setup hub (`/setup`)
-5. **Web setup** — choose Embeddings (and optional Review / Work / Annotations), then **Save and restart**
+1. **Free: skip to step 4.** To unlock Pro, **get a license** — [getorkai.com/pricing](https://getorkai.com/pricing)
+2. **Pro: get your key from the Polar email** — after checkout, Polar emails a receipt. The email does NOT include the key inline. Click the **Access Purchase** button in the email to view your key on Polar's dashboard. Keys start with `ORKAI_`.
+3. **Pro: activate** — `orkai activate ORKAI_your_key_here`
+4. **Start** — `orkai start` starts the daemon and prints the plan. On Free that is the whole setup. On Pro the first run also opens the web setup hub (`/setup`)
+5. **Pro: web setup** — choose Embeddings (and optional Review / Work / Annotations), then **Save and restart**
 6. **Project** — in a project folder, one of: `orkai init`, `orkai init -y`, `orkai init --starter-pack`, `orkai init -y --starter-pack`
 7. **Connect your editor** — `orkai mcp-config` → paste the section for your client (Claude Code, Cursor, VS Code Copilot, Codex, …). VS Code: `orkai mcp-config --client vscode`
-8. **Daily use** — `orkai start` / `orkai stop` / `orkai open`
+8. **Daily use** — `orkai start` / `orkai stop` (and `orkai open` on Pro)
 
 TTY-only first-run: `orkai setup --terminal`. After unlock, `orkai config embedding` still works.
 

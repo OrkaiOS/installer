@@ -3,8 +3,8 @@
 #   irm https://raw.githubusercontent.com/OrkaiOS/installer/main/scripts/install.ps1 | iex
 #   $env:ORKAI_VERSION = "v1.0.1"; irm ... | iex
 #
-# License: installing the binary does not grant a license. Activate after install:
-#   orkai activate <KEY>   — keys from https://getorkai.com/pricing
+# Plan: orkai runs on the Free plan with no key. To unlock Pro after install:
+#   orkai activate <KEY>   — trial or lifetime keys from https://getorkai.com/pricing
 $ErrorActionPreference = "Stop"
 
 $Repo = if ($env:ORKAI_GITHUB_REPO) { $env:ORKAI_GITHUB_REPO } else { "OrkaiOS/installer" }
@@ -54,11 +54,11 @@ Write-Host "==> Installed: $(& $dest version)"
 Write-Host @"
 
 Next steps:
-  1. Get a license (trial or paid): https://getorkai.com/pricing
-  2. orkai activate <YOUR_KEY>
-  3. orkai serve          # first-run setup, then use orkai start
+  1. orkai serve          # first-run setup, then use orkai start
+  2. orkai license status # shows your plan
 
-Indexing, serve, and other write/compute commands require a valid license.
+orkai runs Free with no key. To unlock Pro, activate a trial or lifetime key:
+  orkai activate <YOUR_KEY>   (keys: https://getorkai.com/pricing)
 
 If 'orkai' is not recognized in THIS terminal, run:
   $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')
