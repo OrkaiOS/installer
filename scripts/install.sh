@@ -20,6 +20,11 @@ detect_asset() {
   local os arch
   os="$(uname -s)"
   arch="$(uname -m)"
+  if [[ "${os}" == "Darwin" && "${arch}" == "x86_64" ]]; then
+    if [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" == "1" ]]; then
+      arch="arm64"
+    fi
+  fi
   case "${os}:${arch}" in
     Darwin:arm64)              echo "orkai-darwin-arm64" ;;
     Darwin:x86_64)             echo "orkai-darwin-amd64" ;;
@@ -59,7 +64,7 @@ pick_install_dir() {
     echo "/usr/local/bin"
     return
   fi
-  if command -v sudo >/dev/null 2>&1; then
+  if [[ "$(id -u)" -eq 0 ]] || command -v sudo >/dev/null 2>&1; then
     echo "/usr/local/bin"
     return
   fi
@@ -73,7 +78,7 @@ verify_checksum() {
   local asset="$1" tmpdir="$2"
   local sums_url
   sums_url="$(checksums_url)"
-  if ! curl -fsSL "${sums_url}" -o "${tmpdir}/SHA256SUMS" 2>/dev/null; then
+  if ! curl -fsSL --retry 3 --retry-delay 2 "${sums_url}" -o "${tmpdir}/SHA256SUMS" 2>/dev/null; then
     warn "SHA256SUMS not found — skipping checksum verification"
     return 0
   fi
@@ -103,17 +108,22 @@ main() {
   tmpdir="$(mktemp -d)"
   trap 'rm -rf "${tmpdir}"' EXIT
 
-  curl -fsSL "${url}" -o "${tmpdir}/${asset}"
+  curl -fsSL --retry 3 --retry-delay 2 "${url}" -o "${tmpdir}/${asset}"
   verify_checksum "${asset}" "${tmpdir}"
   chmod +x "${tmpdir}/${asset}"
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    xattr -d com.apple.quarantine "${tmpdir}/${asset}" 2>/dev/null || true
+  fi
 
-  if [[ "${dest}" == "/usr/local/bin" ]] && [[ ! -w "${dest}" ]]; then
+  if [[ "${dest}" == "/usr/local/bin" ]] && [[ "$(id -u)" -ne 0 ]] && { [[ ! -d "${dest}" ]] || [[ ! -w "${dest}" ]]; }; then
     use_sudo=1
   fi
 
   if [[ "${use_sudo}" -eq 1 ]]; then
+    sudo install -d -m 755 "${dest}"
     sudo install -m 755 "${tmpdir}/${asset}" "${dest}/orkai"
   else
+    install -d -m 755 "${dest}"
     install -m 755 "${tmpdir}/${asset}" "${dest}/orkai"
   fi
 
@@ -121,11 +131,20 @@ main() {
     warn "${dest} is not on PATH — add it to your shell profile"
   fi
 
-  info "Installed: $(orkai version 2>/dev/null || "${dest}/orkai" version)"
+  local version_out rc
+  if version_out="$("${dest}/orkai" version 2>&1)"; then
+    info "Installed: ${version_out}"
+  else
+    rc=$?
+    if [[ "$(uname -s)" == "Darwin" && "${rc}" -eq 137 ]]; then
+      die "orkai was killed by macOS (exit 137). Try: sudo codesign --force --sign - ${dest}/orkai"
+    fi
+    die "orkai failed to run after install (exit ${rc}): ${version_out}"
+  fi
   cat <<EOF
 
 Next steps:
-  1. orkai serve          # first-run setup, then use orkai start
+  1. orkai start          # starts the daemon (first-run setup on Pro)
   2. orkai license status # shows your plan
 
 orkai runs Free with no key. To unlock Pro, activate a trial or lifetime key:
